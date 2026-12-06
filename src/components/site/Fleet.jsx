@@ -37,7 +37,7 @@ export default function Fleet({ onPick }) {
         <div className="grid items-end gap-8 md:grid-cols-[1.4fr_1fr]">
           <div>
             <Eyebrow>The fleet</Eyebrow>
-            <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-7xl">
+            <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
               <SplitHeading text="The right truck for every load." italic={[2, 3]} />
             </h2>
           </div>
@@ -69,7 +69,7 @@ export default function Fleet({ onPick }) {
                     <span className="h-px w-8 bg-ink/15" />
                     <span className="rounded-full bg-lime/20 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#2f7a1d]">{x.tag}</span>
                   </div>
-                  <h3 className="mt-5 text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{v.name}</h3>
+                  <h3 className="mt-5 text-3xl font-semibold tracking-[-0.03em] md:text-4xl">{v.name}</h3>
                   <p className="mt-4 max-w-md text-ink/60">{x.desc}</p>
 
                   <dl className="mt-8 divide-y divide-ink/[.07] border-y border-ink/[.07]">
@@ -99,7 +99,7 @@ export default function Fleet({ onPick }) {
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-5 pt-10">
                     <div>
                       <div className="text-xs text-ink/50">Starting from</div>
-                      <div className="text-4xl font-semibold tracking-tight">
+                      <div className="text-3xl font-semibold tracking-tight">
                         ${v.rate}
                         <span className="text-base font-medium text-ink/40"> / booking</span>
                       </div>
@@ -134,7 +134,7 @@ export default function Fleet({ onPick }) {
                 <div className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2 text-xs font-semibold shadow-sm backdrop-blur">
                   <ShieldCheck className="size-4 text-brand" /> $100k cargo insured
                 </div>
-                <div className="absolute right-5 bottom-3 text-[7rem] leading-none font-semibold tracking-[-0.06em] text-white/25 select-none md:text-[9rem]">0{active + 1}</div>
+                <div className="absolute right-5 bottom-3 text-[5rem] leading-none font-semibold tracking-[-0.06em] text-white/25 select-none md:text-[6.5rem]">0{active + 1}</div>
               </div>
             </div>
           </div>

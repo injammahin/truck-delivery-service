@@ -53,20 +53,28 @@ export const stats = [
 ]
 
 export const testimonials = [
-  { name: "Marisa Delgado", role: "Ops Director, Northfield Home", text: "We moved our entire Texas fulfillment to Beyond Borders. Windows are kept, drivers are polite, and the tracking is genuinely better than our own WMS.", stars: 5 },
-  { name: "Jordan Pike", role: "Founder, Pike & Oak Furniture", text: "White-glove that actually feels white-glove. Customers email us to compliment the delivery crew. That never happened before.", stars: 5 },
-  { name: "Aaron Whitley", role: "Supply Lead, Coastal Fresh", text: "Reefer loads from Salinas to Chicago with temperature logs every 5 minutes. Zero spoilage claims in eleven months.", stars: 5 },
-  { name: "Priya Raman", role: "Head of Logistics, Lumen Labs", text: "Booking takes a minute. Quotes are all-in. Our finance team finally stopped chasing surprise accessorial fees.", stars: 5 },
-  { name: "Derek Collins", role: "Store Manager, Apex Supply", text: "Same-day expedited saved a product launch for us. Truck was at our dock in under four hours.", stars: 5 },
+  { name: "Marisa Delgado", img: "photo-1573496359142-b8d87734a5a2", role: "Ops Director, Northfield Home", text: "We moved our entire Texas fulfillment to Beyond Borders. Windows are kept, drivers are polite, and the tracking is genuinely better than our own WMS.", stars: 5 },
+  { name: "Jordan Pike", img: "photo-1500648767791-00dcc994a43e", role: "Founder, Pike & Oak Furniture", text: "White-glove that actually feels white-glove. Customers email us to compliment the delivery crew. That never happened before.", stars: 5 },
+  { name: "Aaron Whitley", img: "photo-1507003211169-0a1dd7228f2d", role: "Supply Lead, Coastal Fresh", text: "Reefer loads from Salinas to Chicago with temperature logs every 5 minutes. Zero spoilage claims in eleven months.", stars: 5 },
+  { name: "Priya Raman", img: "photo-1580489944761-15a19d654956", role: "Head of Logistics, Lumen Labs", text: "Booking takes a minute. Quotes are all-in. Our finance team finally stopped chasing surprise accessorial fees.", stars: 5 },
+  { name: "Derek Collins", img: "photo-1472099645785-5658abf4ff4e", role: "Store Manager, Apex Supply", text: "Same-day expedited saved a product launch for us. Truck was at our dock in under four hours.", stars: 5 },
 ]
 
 export const faqs = [
-  { q: "How fast can I book a delivery?", a: "Most bookings take under a minute. Choose your service, enter pickup and drop-off, pick an appointment window and confirm. You’ll get a confirmation and calendar invite instantly." },
-  { q: "Is my quote final?", a: "Yes. Quotes include fuel, tolls, insurance and standard handling. Extras like liftgate or inside delivery are shown upfront before you confirm." },
-  { q: "Which states do you serve?", a: "All 48 contiguous states, with 28 hubs for faster pickup windows. Alaska and Hawaii are available by request through our freight desk." },
-  { q: "Can I reschedule or cancel?", a: "Free rescheduling up to 12 hours before your window. Cancellations made 24+ hours ahead are fully refunded." },
-  { q: "Is my freight insured?", a: "Every load carries $100,000 cargo coverage by default. Additional declared-value protection can be added at checkout." },
-  { q: "Do you handle business accounts?", a: "Yes — net-30 invoicing, API access, recurring routes and a dedicated account manager for teams shipping 20+ loads a month." },
+  { c: "Booking", q: "How fast can I book a delivery?", a: "Most bookings take under a minute. Choose your service, enter pickup and drop-off, pick an appointment window and confirm. You’ll get a booking ID and calendar invite instantly." },
+  { c: "Pricing", q: "Is my quote final?", a: "Yes. Quotes include fuel, tolls, insurance and standard handling. Extras like liftgate or inside delivery are shown upfront before you confirm." },
+  { c: "Coverage", q: "Which states do you serve?", a: "All 48 contiguous states, with 28 hubs for faster pickup windows. Alaska and Hawaii are available by request through our freight desk." },
+  { c: "Booking", q: "Can I reschedule or cancel?", a: "Free rescheduling up to 12 hours before your window. Cancellations made 24+ hours ahead are fully refunded. You can cancel any booking from the Track page." },
+  { c: "Insurance", q: "Is my freight insured?", a: "Every load carries $100,000 cargo coverage by default. Additional declared-value protection (up to $250k) can be added at checkout." },
+  { c: "Business", q: "Do you handle business accounts?", a: "Yes — net-30 invoicing, API access, recurring routes and a dedicated account manager for teams shipping 20+ loads a month." },
+  { c: "Tracking", q: "How do I track my delivery?", a: "Enter your booking ID (it starts with BB-) on the Track page. You’ll see live status, your appointment window and every step from pickup to signature." },
+  { c: "Tracking", q: "Will the driver contact me?", a: "Yes. You’ll get a text when your driver is assigned and again 30 minutes before arrival, with a direct line to the driver." },
+  { c: "Pricing", q: "When do I pay?", a: "Nothing is charged at booking. Payment is collected at pickup by card, ACH or — for business accounts — on net-30 invoice." },
+  { c: "Pricing", q: "Are there weekend or after-hours fees?", a: "Weekend appointments add $45 and early/late windows (7–9 AM, 5–7 PM) add $25. Both are shown in your live quote before you confirm." },
+  { c: "Insurance", q: "How do I file a claim?", a: "Report damage within 48 hours from your booking. Photo proof of delivery is attached automatically, and most claims are settled within 10 business days." },
+  { c: "Coverage", q: "How quickly can you pick up?", a: "Average pickup is under 4 hours near our hubs. Expedited same-day dispatch is available in every state." },
+  { c: "Business", q: "Can you handle recurring routes?", a: "Absolutely. Set up dedicated weekly lanes with locked rates, a consistent driver team and consolidated monthly invoicing." },
+  { c: "Booking", q: "What can’t you transport?", a: "Hazardous materials (without prior approval), live animals, firearms, cash and illegal goods. Contact our freight desk for anything unusual." },
 ]
 
 // Simplified contiguous‑US outline (lon, lat)
@@ -115,3 +123,28 @@ export const bookingServices = [
 export const timeSlots = ["7:00 – 9:00 AM", "9:00 – 11:00 AM", "11:00 AM – 1:00 PM", "1:00 – 3:00 PM", "3:00 – 5:00 PM", "5:00 – 7:00 PM"]
 
 export const cargoTypes = ["Boxes & parcels", "Furniture", "Appliances", "Palletized freight", "Retail inventory", "Perishables", "Equipment & machinery", "Other"]
+
+export const hubs = [
+  { city: "Los Angeles", state: "CA", lanes: 42, pickup: "< 2 hrs" },
+  { city: "San Francisco", state: "CA", lanes: 28, pickup: "< 3 hrs" },
+  { city: "Seattle", state: "WA", lanes: 19, pickup: "< 3 hrs" },
+  { city: "Phoenix", state: "AZ", lanes: 22, pickup: "< 3 hrs" },
+  { city: "Salt Lake City", state: "UT", lanes: 14, pickup: "< 4 hrs" },
+  { city: "Denver", state: "CO", lanes: 31, pickup: "< 2 hrs" },
+  { city: "Dallas", state: "TX", lanes: 48, pickup: "< 2 hrs" },
+  { city: "Houston", state: "TX", lanes: 36, pickup: "< 2 hrs" },
+  { city: "Kansas City", state: "MO", lanes: 25, pickup: "< 3 hrs" },
+  { city: "Minneapolis", state: "MN", lanes: 18, pickup: "< 4 hrs" },
+  { city: "Chicago", state: "IL", lanes: 51, pickup: "< 2 hrs" },
+  { city: "Nashville", state: "TN", lanes: 21, pickup: "< 3 hrs" },
+  { city: "Atlanta", state: "GA", lanes: 39, pickup: "< 2 hrs" },
+  { city: "Miami", state: "FL", lanes: 27, pickup: "< 3 hrs" },
+  { city: "New York", state: "NY", lanes: 46, pickup: "< 2 hrs" },
+  { city: "Boston", state: "MA", lanes: 17, pickup: "< 3 hrs" },
+]
+
+// first ZIP digit → nearest hub (approximate service regions)
+export const zipRegions = {
+  0: ["Boston", "MA", 0], 1: ["New York", "NY", 0], 2: ["Atlanta", "GA", 240], 3: ["Atlanta", "GA", 0], 4: ["Chicago", "IL", 180],
+  5: ["Minneapolis", "MN", 0], 6: ["Kansas City", "MO", 0], 7: ["Dallas", "TX", 0], 8: ["Denver", "CO", 0], 9: ["Los Angeles", "CA", 0],
+}

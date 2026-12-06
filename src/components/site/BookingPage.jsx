@@ -39,7 +39,7 @@ export default function BookingPage({ prefill }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
               <span className="size-1.5 rounded-full bg-lime" /> Book a delivery appointment
             </div>
-            <h1 className="mt-5 text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-white md:text-6xl">
+            <h1 className="mt-5 text-3xl leading-[1.02] font-semibold tracking-[-0.035em] text-white md:text-[2.75rem]">
               Your appointment, <span className="text-gradient font-serif font-normal italic">locked in.</span>
             </h1>
             <p className="mt-4 max-w-lg text-white/70">Six quick steps with live all-in pricing. Free rescheduling up to 12 hours before your window — and nothing to pay until pickup.</p>

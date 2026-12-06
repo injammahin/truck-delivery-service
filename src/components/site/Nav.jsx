@@ -3,14 +3,15 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/
 import { Menu, X, ArrowUpRight, Phone } from "lucide-react"
 import { Logo, scrollToId, ease } from "./ui"
 import { cn } from "@/lib/utils"
+import { navigate, useRoute } from "@/lib/router"
 
 const links = [
-  ["Services", "services"],
-  ["Fleet", "fleet"],
-  ["Coverage", "coverage"],
-  ["How it works", "process"],
-  ["Track", "track"],
-  ["FAQ", "faq"],
+  ["Services", "/services"],
+  ["Fleet", "/fleet"],
+  ["Coverage", "/coverage"],
+  ["How it works", "/how-it-works"],
+  ["Track", "/track"],
+  ["FAQ", "/faq"],
 ]
 
 export default function Nav() {
@@ -18,6 +19,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
+  const { path } = useRoute()
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0
@@ -29,9 +31,9 @@ export default function Nav() {
     document.documentElement.style.overflow = open ? "hidden" : ""
   }, [open])
 
-  const go = (id) => {
+  const go = (to) => {
     setOpen(false)
-    scrollToId(id)
+    navigate(to)
   }
 
   return (
@@ -51,16 +53,20 @@ export default function Nav() {
           </button>
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {links.map(([label, id]) => (
-              <li key={id}>
-                <button
-                  onClick={() => go(id)}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-ink/70 transition hover:bg-ink/5 hover:text-ink"
-                >
-                  {label}
-                </button>
-              </li>
-            ))}
+            {links.map(([label, to]) => {
+              const on = path === to
+              return (
+                <li key={to}>
+                  <button
+                    onClick={() => go(to)}
+                    className={cn("relative rounded-full px-4 py-2 text-sm font-medium transition hover:text-ink", on ? "text-ink" : "text-ink/65 hover:bg-ink/5")}
+                  >
+                    {label}
+                    {on && <motion.span layoutId="nav-active" className="absolute inset-x-4 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-brand to-lime" transition={{ duration: 0.45, ease }} />}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
 
           <div className="flex items-center gap-2">
@@ -68,7 +74,7 @@ export default function Nav() {
               <Phone className="size-4" /> (800) 555-0148
             </a>
             <button
-              onClick={() => go("book")}
+              onClick={() => go("/book")}
               className="group hidden items-center gap-2 rounded-full bg-brand py-2.5 pr-2.5 pl-5 text-sm font-semibold text-white transition hover:bg-brand-2 sm:flex"
             >
               Book delivery
@@ -98,10 +104,10 @@ export default function Nav() {
                 <X className="size-5" />
               </button>
             </div>
-            <ul className="mt-14 space-y-2">
-              {[...links, ["Book a delivery", "book"]].map(([label, id], i) => (
-                <motion.li key={id} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.05, ease }}>
-                  <button onClick={() => go(id)} className="flex w-full items-baseline gap-4 py-2 text-left text-4xl font-semibold tracking-tight">
+            <ul className="mt-10 space-y-1">
+              {[["Home", "/"], ...links, ["Book a delivery", "/book"]].map(([label, to], i) => (
+                <motion.li key={to} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.05, ease }}>
+                  <button onClick={() => go(to)} className={cn("flex w-full items-baseline gap-4 py-1.5 text-left text-3xl font-semibold tracking-tight", path === to && "text-brand")}>
                     <span className="text-xs text-brand">0{i + 1}</span>
                     {label}
                   </button>

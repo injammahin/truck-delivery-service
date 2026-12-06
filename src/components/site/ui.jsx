@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, useMotionValue, useSpring, useTransform, animate, useInView } from "motion/react"
 import { cn } from "@/lib/utils"
+import { navigate, currentPath } from "@/lib/router"
 
 export const ease = [0.22, 1, 0.36, 1]
 
-export const BOOK_ROUTE = "#/book"
-export const isBookRoute = () => window.location.hash.startsWith(BOOK_ROUTE)
+// section id → its dedicated page (used when the section isn't on the current page)
+const PAGE_FOR = { services: "/services", fleet: "/fleet", coverage: "/coverage", process: "/how-it-works", track: "/track", faq: "/faq", book: "/book" }
 
-/** Leave the booking page and go back to the landing page (optionally to a section). */
+/** Go back to the landing page (optionally scrolling to a section there). */
 export function goHome(id) {
-  window.location.hash = ""
-  if (id) setTimeout(() => scrollToId(id), 350)
+  navigate("/")
+  if (id) setTimeout(() => scrollToId(id), 400)
 }
 
 export function scrollToId(id) {
   // every "book" CTA opens the dedicated booking page
-  if (id === "book") {
-    window.location.hash = BOOK_ROUTE
+  if (id === "book") return navigate("/book")
+  if (id === "top") {
+    if (currentPath() !== "/") return navigate("/")
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 })
+    else window.scrollTo({ top: 0, behavior: "smooth" })
     return
   }
-  if (isBookRoute()) return goHome(id)
   const el = document.getElementById(id)
-  if (!el) return
-  if (window.__lenis) window.__lenis.scrollTo(el, { offset: -24, duration: 1.4 })
+  if (!el) return PAGE_FOR[id] ? navigate(PAGE_FOR[id]) : goHome(id)
+  if (window.__lenis) window.__lenis.scrollTo(el, { offset: -90, duration: 1.4 })
   else el.scrollIntoView({ behavior: "smooth" })
 }
 

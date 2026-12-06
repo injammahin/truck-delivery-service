@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from "motion/react"
 import { toast } from "sonner"
 import {
   ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, MapPin, Navigation, Package, Sofa, Snowflake, Zap,
-  CalendarCheck, Download, ShieldCheck, Clock, Lock, Truck, User, Mail, Phone, Building2, Sparkles,
+  CalendarCheck, Download, ShieldCheck, Clock, Lock, Truck, User, Mail, Phone, Building2, Sparkles, Radar,
 } from "lucide-react"
+import { saveBooking } from "@/lib/bookings"
+import { navigate } from "@/lib/router"
 import { bookingServices, fleet, timeSlots, cargoTypes } from "@/data"
 import { Eyebrow, SplitHeading, AnimatedNumber, ease } from "./ui"
 import { cn } from "@/lib/utils"
@@ -131,6 +133,8 @@ export default function Booking({ prefill, page = false }) {
 
   const confirm = () => {
     const id = "BB-" + Math.floor(10000 + Math.random() * 89999)
+    const { service, vehicle, from, to, date, slot, cargo, contact } = data
+    saveBooking({ id, createdAt: Date.now(), total: quote.total, service, vehicle, from, to, date, slot, cargo, contact })
     setDone({ id, total: quote.total })
     toast.success(`Booking ${id} confirmed`, { description: `${fmtDate(data.date)} · ${data.slot}` })
   }
@@ -148,7 +152,7 @@ export default function Booking({ prefill, page = false }) {
         <div className="grid items-end gap-8 md:grid-cols-2">
           <div>
             <Eyebrow>Book a delivery</Eyebrow>
-            <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-7xl">
+            <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
               <SplitHeading text="Your appointment, locked in." italic={[2, 3]} />
             </h2>
           </div>
@@ -262,7 +266,7 @@ function Stepper({ step, onJump }) {
 function Title({ children, sub }) {
   return (
     <div className="mb-8">
-      <h3 className="text-3xl font-semibold tracking-tight md:text-4xl">{children}</h3>
+      <h3 className="text-2xl font-semibold tracking-tight md:text-[1.75rem]">{children}</h3>
       {sub && <p className="mt-2 text-ink/50">{sub}</p>}
     </div>
   )
@@ -623,7 +627,7 @@ function Summary({ data, quote, miles }) {
             <Sparkles className="size-3 text-brand" /> All-in pricing
           </span>
         </div>
-        <div className="mt-5 text-6xl font-semibold tracking-[-0.04em] tabular-nums">
+        <div className="mt-5 text-[2.5rem] font-semibold tracking-[-0.03em] tabular-nums">
           <AnimatedNumber value={quote.total} />
         </div>
         <div className="mt-1 text-sm text-ink/40">Fuel, tolls & handling included</div>
@@ -703,7 +707,7 @@ function Success({ data, done, onReset }) {
       <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.15 }} className="relative mx-auto grid size-24 place-items-center rounded-full bg-brand text-white">
         <Check className="size-12" strokeWidth={3} />
       </motion.div>
-      <h3 className="relative mt-8 text-4xl font-semibold tracking-tight md:text-6xl">
+      <h3 className="relative mt-8 text-3xl font-semibold tracking-tight md:text-[2.75rem]">
         You’re booked<span className="font-serif font-normal italic text-brand">.</span>
       </h3>
       <p className="relative mx-auto mt-4 max-w-md text-ink/60">
@@ -722,7 +726,10 @@ function Success({ data, done, onReset }) {
         ))}
       </div>
       <div className="relative mt-10 flex flex-wrap justify-center gap-3">
-        <button onClick={downloadIcs} className="flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white hover:bg-brand-2">
+        <button onClick={() => navigate(`/track?id=${done.id}`)} className="flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white hover:bg-brand-2">
+          <Radar className="size-4" /> Track this delivery
+        </button>
+        <button onClick={downloadIcs} className="flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold ring-1 ring-ink/10 hover:bg-sand">
           <Download className="size-4" /> Add to calendar
         </button>
         <button onClick={onReset} className="flex items-center gap-2 rounded-full bg-cream px-6 py-3.5 text-sm font-semibold ring-1 ring-ink/10 hover:bg-sand">

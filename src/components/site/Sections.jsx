@@ -1,12 +1,13 @@
 import { useRef, useState } from "react"
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "motion/react"
-import { ArrowUpRight, Plus, Star, Search, PackageCheck, Truck, Warehouse, MapPinned, CheckCircle2, Quote, Mail, Phone } from "lucide-react"
+import { ArrowUpRight, Plus, Star, Search, Truck, MapPinned, CheckCircle2, Quote, Mail, Phone } from "lucide-react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faInstagram, faLinkedinIn, faXTwitter, faYoutube } from "@fortawesome/free-brands-svg-icons"
 import { services, steps, stats, testimonials, faqs, media } from "@/data"
 import { Reveal, SplitHeading, Eyebrow, Tilt, Counter, ease, scrollToId, PrimaryButton, Logo, Magnetic } from "./ui"
 import { cn } from "@/lib/utils"
 import TruckScene from "./TruckScene"
+import { navigate } from "@/lib/router"
 
 /* ───────── Marquee ───────── */
 const brands = ["NORTHFIELD", "Pike & Oak", "COASTAL FRESH", "lumen labs", "APEX SUPPLY", "Meridian", "KESTREL", "Bluewater Co.", "TERRA HOME", "Vantage"]
@@ -34,7 +35,7 @@ export function Services({ onPick }) {
         <div className="grid items-end gap-8 md:grid-cols-2">
           <div>
             <Eyebrow>What we move</Eyebrow>
-            <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-7xl">
+            <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
               <SplitHeading text="One partner for every kind of load" italic={[4, 5, 6]} />
             </h2>
           </div>
@@ -61,7 +62,7 @@ export function Services({ onPick }) {
                       </span>
                     </div>
                     <div>
-                      <h3 className={cn("font-semibold tracking-tight", i === 0 ? "text-4xl md:text-5xl" : "text-2xl")}>{s.title}</h3>
+                      <h3 className={cn("font-semibold tracking-tight", i === 0 ? "text-2xl md:text-3xl" : "text-2xl")}>{s.title}</h3>
                       <p className="mt-2 max-w-sm text-sm text-white/70">{s.text}</p>
                     </div>
                   </div>
@@ -77,7 +78,7 @@ export function Services({ onPick }) {
                   <span className="size-1.5 rounded-full bg-lime" /> Custom freight
                 </div>
                 <div className="relative">
-                  <h3 className="max-w-md text-3xl font-semibold tracking-tight md:text-4xl">
+                  <h3 className="max-w-md text-2xl font-semibold tracking-tight md:text-[1.75rem]">
                     Something bigger? <span className="font-serif font-normal italic">Let’s plan it.</span>
                   </h3>
                   <p className="mt-2 max-w-sm text-sm text-white/70">Recurring routes, oversized loads or multi-stop runs — our freight desk replies in under 2 minutes.</p>
@@ -97,7 +98,7 @@ export function Services({ onPick }) {
         <div className="mt-24 grid grid-cols-2 gap-y-12 border-t border-ink/10 pt-12 md:grid-cols-4">
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.08} className="md:border-l md:border-ink/10 md:pl-8 first:md:border-0 first:md:pl-0">
-              <div className="text-5xl font-semibold tracking-[-0.04em] md:text-6xl">
+              <div className="text-3xl font-semibold tracking-[-0.03em] md:text-[2.5rem]">
                 <Counter value={s.value} decimals={s.decimals} suffix={s.suffix} />
               </div>
               <div className="mt-2 text-sm text-ink/50">{s.label}</div>
@@ -121,7 +122,7 @@ export function Process() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-7xl">
+          <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
             <SplitHeading text="Booked to delivered, in four quiet steps." italic={[5, 6]} />
           </h2>
         </div>
@@ -151,21 +152,13 @@ export function Process() {
 }
 
 /* ───────── 3D parcel + tracking ───────── */
-const trackEvents = [
-  { t: "Today · 9:42 AM", title: "Out for delivery", place: "Denver, CO", icon: Truck, done: true, live: true },
-  { t: "Today · 5:10 AM", title: "Departed hub", place: "Denver Hub 04", icon: Warehouse, done: true },
-  { t: "Yesterday · 11:28 PM", title: "Arrived at hub", place: "Denver Hub 04", icon: MapPinned, done: true },
-  { t: "Yesterday · 7:40 AM", title: "Picked up", place: "Dallas, TX", icon: PackageCheck, done: true },
-]
-
 export function Showcase() {
   const ref = useRef(null)
   const [id, setId] = useState("")
-  const [result, setResult] = useState(null)
 
   const track = (e) => {
     e.preventDefault()
-    setResult((id.trim() || "BB-48213").toUpperCase())
+    navigate(`/track?id=${encodeURIComponent((id.trim() || "BB-48213").toUpperCase())}`)
   }
 
   return (
@@ -180,7 +173,7 @@ export function Showcase() {
         {/* Tracking */}
         <div>
           <Eyebrow>Real-time tracking</Eyebrow>
-          <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-6xl">
+          <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
             <SplitHeading text="Know where it is. Every single mile." italic={[4, 5]} />
           </h2>
           <p className="mt-6 max-w-lg text-ink/60">GPS pings every 30 seconds, temperature and door sensors, and a direct line to your driver. Try it with any ID.</p>
@@ -191,49 +184,6 @@ export function Showcase() {
             <PrimaryButton className="px-6 py-3">Track</PrimaryButton>
           </form>
 
-          <AnimatePresence mode="wait">
-            {result && (
-              <motion.div
-                key={result}
-                initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease }}
-                className="mt-6 max-w-lg rounded-[12px] bg-white p-6 shadow-[0_30px_70px_-30px_rgba(11,11,12,.3)] ring-1 ring-ink/5"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-ink/40">Shipment</div>
-                    <div className="font-semibold">{result}</div>
-                  </div>
-                  <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">Arriving 1:00–3:00 PM</span>
-                </div>
-                <ol className="mt-6 space-y-5">
-                  {trackEvents.map((ev, i) => (
-                    <motion.li
-                      key={ev.title}
-                      initial={{ opacity: 0, x: -14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.15 + i * 0.1, ease }}
-                      className="relative flex gap-4"
-                    >
-                      {i < trackEvents.length - 1 && <span className="absolute top-9 left-[17px] h-[calc(100%-12px)] w-px bg-ink/10" />}
-                      <span className={cn("relative grid size-9 shrink-0 place-items-center rounded-full", ev.live ? "bg-brand text-white" : "bg-cream text-ink/60")}>
-                        <ev.icon className="size-4" />
-                      </span>
-                      <div className="flex-1">
-                        <div className="flex justify-between gap-3">
-                          <span className="font-medium">{ev.title}</span>
-                          <span className="text-xs text-ink/40">{ev.t}</span>
-                        </div>
-                        <div className="text-sm text-ink/50">{ev.place}</div>
-                      </div>
-                    </motion.li>
-                  ))}
-                </ol>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
     </section>
@@ -245,12 +195,12 @@ export function Showcase() {
 export function Testimonials() {
   const row = [...testimonials, ...testimonials]
   return (
-    <section className="overflow-hidden bg-cream py-28 md:py-36">
+    <section className="overflow-hidden bg-cream pt-12 pb-24 md:pt-16 md:pb-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <Eyebrow>Loved by shippers</Eyebrow>
-            <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-7xl">
+            <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
               <SplitHeading text="Trusted on every route." italic={[2, 3]} />
             </h2>
           </div>
@@ -268,9 +218,7 @@ export function Testimonials() {
               <Quote className="size-8 text-brand" />
               <blockquote className="mt-5 text-lg leading-snug tracking-tight">{t.text}</blockquote>
               <figcaption className="mt-8 flex items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-full bg-brand text-sm font-semibold text-white">
-                  {t.name.split(" ").map((n) => n[0]).join("")}
-                </span>
+                <img src={`https://images.unsplash.com/${t.img}?w=112&h=112&fit=crop&crop=faces&q=80`} alt={t.name} loading="lazy" className="size-11 rounded-full object-cover ring-2 ring-white shadow-md" />
                 <div>
                   <div className="font-semibold">{t.name}</div>
                   <div className="text-sm text-ink/50">{t.role}</div>
@@ -285,14 +233,14 @@ export function Testimonials() {
 }
 
 /* ───────── FAQ ───────── */
-export function FAQ() {
+export function FAQ({ items = faqs.slice(0, 6), padTop = false }) {
   const [open, setOpen] = useState(0)
   return (
-    <section id="faq" className="bg-cream pb-28 md:pb-36">
+    <section id="faq" className={`bg-cream pb-28 md:pb-36 ${padTop ? "pt-28 md:pt-36" : ""}`}>
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr]">
         <div>
           <Eyebrow>FAQ</Eyebrow>
-          <h2 className="mt-5 text-5xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-6xl">
+          <h2 className="mt-5 text-3xl leading-[0.95] font-semibold tracking-[-0.04em] md:text-[2.75rem]">
             <SplitHeading text="Questions, answered." italic={[1]} />
           </h2>
           <p className="mt-6 max-w-sm text-ink/60">Can’t find what you need? Our dispatch team answers 24/7 — average response under 2 minutes.</p>
@@ -301,11 +249,11 @@ export function FAQ() {
           </a>
         </div>
         <div className="divide-y divide-ink/10 border-y border-ink/10">
-          {faqs.map((f, i) => (
+          {items.map((f, i) => (
             <div key={f.q}>
               <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-6 py-6 text-left">
                 <span className="text-lg font-medium tracking-tight md:text-xl">{f.q}</span>
-                <motion.span animate={{ rotate: open === i ? 45 : 0 }} className={cn("grid size-10 shrink-0 place-items-center rounded-full transition-colors", open === i ? "bg-brand" : "bg-white")}>
+                <motion.span animate={{ rotate: open === i ? 45 : 0 }} className={cn("grid size-10 shrink-0 place-items-center rounded-full transition-colors", open === i ? "bg-brand text-white" : "bg-white")}>
                   <Plus className="size-4" />
                 </motion.span>
               </button>
@@ -339,7 +287,7 @@ export function CTA() {
 
         <div className="relative z-10 flex min-h-[640px] max-w-2xl flex-col justify-center p-8 md:p-16">
           <Eyebrow>Global logistics. Limitless possibilities.</Eyebrow>
-          <h2 className="mt-6 text-6xl leading-[0.92] font-semibold tracking-[-0.045em] text-ink md:text-7xl xl:text-8xl">
+          <h2 className="mt-6 text-4xl leading-[0.92] font-semibold tracking-[-0.045em] text-ink md:text-5xl xl:text-[3.5rem]">
             <SplitHeading text="Ready when your freight is." italic={[3, 4]} />
           </h2>
           <Reveal>
@@ -380,9 +328,9 @@ export function CTA() {
 /* ───────── Footer ───────── */
 export function Footer() {
   const cols = {
-    Services: [["Scheduled delivery", "services"], ["Full truckload", "services"], ["White-glove", "services"], ["Refrigerated", "services"], ["Expedited same-day", "services"]],
-    Company: [["How it works", "process"], ["Our fleet", "fleet"], ["Coverage map", "coverage"], ["Drive with us", null], ["Careers", null]],
-    Support: [["Track shipment", "track"], ["Book a delivery", "book"], ["FAQ", "faq"], ["Claims", null], ["Business accounts", null]],
+    Services: [["Scheduled delivery", "/services"], ["Full truckload", "/services"], ["White-glove", "/services"], ["Refrigerated", "/services"], ["Expedited same-day", "/services"]],
+    Company: [["Home", "/"], ["How it works", "/how-it-works"], ["Our fleet", "/fleet"], ["Coverage map", "/coverage"], ["Drive with us", null]],
+    Support: [["Track shipment", "/track"], ["Book a delivery", "/book"], ["FAQ", "/faq"], ["Claims", "/faq"], ["Business accounts", "/faq"]],
   }
   const contacts = [
     [Phone, "24/7 dispatch", "(800) 555-0148", "tel:+18005550148"],
@@ -459,7 +407,7 @@ export function Footer() {
                 <ul className="mt-5 space-y-3">
                   {items.map(([label, id]) => (
                     <li key={label}>
-                      <button onClick={() => id && scrollToId(id)} className="group inline-flex items-center gap-1 text-ink/70 transition hover:text-ink">
+                      <button onClick={() => id && navigate(id)} className="group inline-flex items-center gap-1 text-ink/70 transition hover:text-ink">
                         <span className="h-px w-0 bg-brand transition-all duration-300 group-hover:w-3" />
                         {label}
                       </button>

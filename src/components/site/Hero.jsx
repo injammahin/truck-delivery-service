@@ -61,7 +61,7 @@ export default function Hero({ onQuickBook }) {
               Same-day expedited, now in all 48 states
             </motion.div>
 
-            <h1 className="mt-7 text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.035em] text-white sm:text-6xl xl:text-[4.25rem]">
+            <h1 className="mt-7 text-[2.2rem] leading-[1.02] font-semibold tracking-[-0.035em] text-white sm:text-5xl xl:text-[3.5rem]">
               {[
                 [["Freight", false], ["across", false], ["America,", false]],
                 [["delivered", false], ["beyond", true], ["borders.", true]],
@@ -112,14 +112,18 @@ export default function Hero({ onQuickBook }) {
 
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.8 }} className="mt-10 flex items-center gap-4">
               <div className="flex -space-x-2">
-                {["MD", "JP", "AW", "PR"].map((n, i) => (
-                  <span
-                    key={n}
-                    className="grid size-8 place-items-center rounded-full border-2 border-[#0b1a33] text-[10px] font-bold"
-                    style={{ background: ["#7ed956", "#ffffff", "#c9dbf5", "#004bad"][i], color: i === 3 ? "#fff" : "#0b1a33" }}
-                  >
-                    {n}
-                  </span>
+                {[
+                  "photo-1500648767791-00dcc994a43e",
+                  "photo-1494790108377-be9c29b29330",
+                  "photo-1507003211169-0a1dd7228f2d",
+                  "photo-1438761681033-6461ffad8d80",
+                ].map((p) => (
+                  <img
+                    key={p}
+                    src={`https://images.unsplash.com/${p}?w=96&h=96&fit=crop&crop=faces&q=80`}
+                    alt="Customer"
+                    className="size-9 rounded-full object-cover ring-2 ring-white/90"
+                  />
                 ))}
               </div>
               <div className="text-sm">
