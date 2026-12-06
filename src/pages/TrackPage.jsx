@@ -4,6 +4,8 @@ import { toast } from "sonner"
 import { Search, Package, Truck, MapPin, CalendarClock, Phone, XCircle, CheckCircle2, Circle, ArrowUpRight, Inbox, Gauge } from "lucide-react"
 import PageHero from "@/components/site/PageHero"
 import { mountTruckScene } from "@/components/site/TruckScene"
+import { TruckFallbackScene } from "@/components/site/TruckIllustration"
+import ErrorBoundary from "@/components/site/ErrorBoundary"
 import { CTA } from "@/components/site/Sections"
 import { Eyebrow, Reveal, ease } from "@/components/site/ui"
 import { media, zipRegions } from "@/data"
@@ -181,17 +183,27 @@ function Result({ t, onCancel }) {
         </div>
       </div>
 
-      <LiveView t={t} />
+      <ErrorBoundary
+        fallback={
+          <div className="relative min-h-[380px] overflow-hidden rounded-[12px] bg-cream ring-1 ring-ink/[.06]">
+            <TruckFallbackScene moving={!t.cancelled && t.stage >= 2 && t.stage < 4} />
+          </div>
+        }
+      >
+        <LiveView t={t} />
+      </ErrorBoundary>
     </motion.div>
   )
 }
 
 function LiveView({ t }) {
   const ref = useRef(null)
-  useEffect(() => mountTruckScene(ref.current), [])
+  const [fallback, setFallback] = useState(false)
+  useEffect(() => mountTruckScene(ref.current, { onFallback: () => setFallback(true) }), [])
   const moving = !t.cancelled && t.stage >= 2 && t.stage < 4
   return (
     <div ref={ref} className="relative min-h-[380px] overflow-hidden rounded-[12px] bg-cream ring-1 ring-ink/[.06]">
+      {fallback && <TruckFallbackScene moving={moving} />}
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(120%_80%_at_50%_40%,transparent_55%,rgba(243,246,251,.9))]" />
       <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold shadow-lg ring-1 ring-ink/5 backdrop-blur">
         <span className={cn("relative size-2 rounded-full", moving ? "pulse-dot bg-emerald-500 text-emerald-500" : "bg-ink/30")} />

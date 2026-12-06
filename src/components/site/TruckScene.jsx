@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { motion } from "motion/react"
 import { Truck, Gauge, MapPin, Thermometer } from "lucide-react"
 import { ease } from "./ui"
+import { TruckFallbackScene } from "./TruckIllustration"
 
 const BG = 0xf3f6fb
 const AMBER = 0x004bad
@@ -274,143 +275,219 @@ function buildWorld(scene) {
   return movers
 }
 
-/** Mounts the 3D truck scene into el. cinematic = slow orbiting camera (used by the preloader). Returns cleanup. */
-export function mountTruckScene(el, { cinematic = false, onTick } = {}) {
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.0
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.domElement.className = "absolute inset-0 h-full w-full"
-  el.appendChild(renderer.domElement)
-
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(BG)
-  scene.fog = new THREE.Fog(BG, 26, 60)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environment = envTex
-  scene.environmentIntensity = 0.55
-
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 300)
-  const base = new THREE.Vector3(9.5, 4.4, 13)
-  camera.position.copy(base)
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9e2ee, 1.1))
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.8)
-  sun.position.set(-9, 15, 7)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 })
-  sun.shadow.radius = 6
-  sun.shadow.bias = -0.0004
-  sun.shadow.normalBias = 0.02
-  scene.add(sun)
-  const rim = new THREE.DirectionalLight(0xffe2a8, 0.8)
-  rim.position.set(6, 4, -10)
-  scene.add(rim)
-
-  const movers = buildWorld(scene)
-  const { truck, wheels, disposables } = buildTruck()
-  scene.add(truck)
-
-  const resize = () => {
-    const { width, height } = el.getBoundingClientRect()
-    renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.fov = width < 640 ? 36 : 26
-    camera.updateProjectionMatrix()
-  }
-  const ro = new ResizeObserver(resize)
-  ro.observe(el)
-  resize()
-
-  const mouse = { x: 0, y: 0 }
-  const onMove = (e) => {
-    const r = el.getBoundingClientRect()
-    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1
-    mouse.y = ((e.clientY - r.top) / r.height) * 2 - 1
-  }
-  const onLeave = () => Object.assign(mouse, { x: 0, y: 0 })
-  el.addEventListener("pointermove", onMove)
-  el.addEventListener("pointerleave", onLeave)
-
-  let visible = true
-  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
-  io.observe(el)
-
-  const clock = new THREE.Clock()
-  const target = new THREE.Vector3(-0.4, 1.4, 0.3)
-  let raf
-  let acc = 0
-  const loop = () => {
-    raf = requestAnimationFrame(loop)
-    const dt = Math.min(clock.getDelta(), 0.05)
-    if (!visible) return
-    const t = clock.elapsedTime
-    const step = SPEED * dt
-
-    for (const m of movers) {
-      m.position.z -= step
-      if (m.position.z < 30 - LOOP) m.position.z += LOOP
-    }
-    for (const w of wheels) w.rotation.x += step / 0.47
-    truck.position.y = Math.sin(t * 11) * 0.012 + Math.sin(t * 2.3) * 0.01
-    truck.rotation.z = Math.sin(t * 1.4) * 0.005
-    truck.rotation.y = Math.sin(t * 0.45) * 0.015
-    truck.position.x = Math.sin(t * 0.45) * 0.2
-
-    if (cinematic) {
-      // slow dolly from a low front three-quarter view round towards the side
-      const k = Math.min(t / 6, 1)
-      const e = 1 - Math.pow(1 - k, 3)
-      const a = 0.3 + e * 0.75 + Math.sin(t * 0.3) * 0.03
-      const r = 11.5 + e * 3
-      camera.position.set(Math.sin(a) * r, 1.6 + e * 2.6, Math.cos(a) * r)
-    } else {
-      camera.position.x += (base.x + mouse.x * 2.6 - camera.position.x) * 0.035
-      camera.position.y += (base.y - mouse.y * 1.4 - camera.position.y) * 0.035
-      camera.position.z = base.z + Math.sin(t * 0.25) * 0.4
-    }
-    camera.lookAt(target)
-    renderer.render(scene, camera)
-
-    acc += dt
-    if (acc > 1.5) {
-      acc = 0
-      onTick?.()
+function createSafeRenderer() {
+  if (typeof window === "undefined" || typeof document === "undefined") return null
+  const attempts = [
+    { alpha: false, antialias: true, powerPreference: "high-performance" },
+    { alpha: false, antialias: true },
+    { alpha: false, antialias: false },
+  ]
+  for (const opts of attempts) {
+    try {
+      const canvas = document.createElement("canvas")
+      const gl = canvas.getContext("webgl2", opts)
+      if (!gl || gl.isContextLost()) continue
+      return new THREE.WebGLRenderer({ canvas, context: gl, ...opts })
+    } catch {
+      // try simpler WebGL2 context options before falling back to 2D
     }
   }
-  loop()
+  return null
+}
+
+/** Mounts the 3D truck scene into el. Falls back cleanly if WebGL is unavailable. Returns cleanup. */
+export function mountTruckScene(el, { cinematic = false, onTick, onFallback } = {}) {
+  if (!el) return () => {}
+
+  let tickTimer = null
+  let cleanupScene = null
+  let disposed = false
+
+  const startFallback = () => {
+    if (disposed) return
+    onFallback?.()
+    if (onTick && !tickTimer) {
+      tickTimer = window.setInterval(onTick, 1500)
+    }
+  }
+
+  const renderer = createSafeRenderer()
+  if (!renderer) {
+    startFallback()
+    return () => {
+      disposed = true
+      if (tickTimer) window.clearInterval(tickTimer)
+    }
+  }
+
+  try {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.0
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.domElement.className = "absolute inset-0 h-full w-full"
+    el.appendChild(renderer.domElement)
+
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(BG)
+    scene.fog = new THREE.Fog(BG, 26, 60)
+    const pmrem = new THREE.PMREMGenerator(renderer)
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    scene.environment = envTex
+    scene.environmentIntensity = 0.55
+
+    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 300)
+    const base = new THREE.Vector3(9.5, 4.4, 13)
+    camera.position.copy(base)
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd9e2ee, 1.1))
+    const sun = new THREE.DirectionalLight(0xfff1dc, 2.8)
+    sun.position.set(-9, 15, 7)
+    sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048)
+    Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 })
+    sun.shadow.radius = 6
+    sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.02
+    scene.add(sun)
+    const rim = new THREE.DirectionalLight(0xffe2a8, 0.8)
+    rim.position.set(6, 4, -10)
+    scene.add(rim)
+
+    const movers = buildWorld(scene)
+    const { truck, wheels, disposables } = buildTruck()
+    scene.add(truck)
+
+    const resize = () => {
+      const { width, height } = el.getBoundingClientRect()
+      if (!width || !height) return
+      renderer.setSize(width, height, false)
+      camera.aspect = width / height
+      camera.fov = width < 640 ? 36 : 26
+      camera.updateProjectionMatrix()
+    }
+    const ro = new ResizeObserver(resize)
+    ro.observe(el)
+    resize()
+
+    const mouse = { x: 0, y: 0 }
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect()
+      if (!r.width || !r.height) return
+      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1
+      mouse.y = ((e.clientY - r.top) / r.height) * 2 - 1
+    }
+    const onLeave = () => Object.assign(mouse, { x: 0, y: 0 })
+    el.addEventListener("pointermove", onMove)
+    el.addEventListener("pointerleave", onLeave)
+
+    let visible = true
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(el)
+
+    const clock = new THREE.Clock()
+    const target = new THREE.Vector3(-0.4, 1.4, 0.3)
+    let raf
+    let acc = 0
+
+    cleanupScene = () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+      el.removeEventListener("pointermove", onMove)
+      el.removeEventListener("pointerleave", onLeave)
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost)
+      disposables.forEach((d) => d.dispose())
+      envTex.dispose()
+      pmrem.dispose()
+      scene.traverse((o) => {
+        if (o.geometry) o.geometry.dispose()
+        if (o.material) [].concat(o.material).forEach((m) => m.dispose())
+      })
+      renderer.dispose()
+      renderer.domElement.remove()
+      cleanupScene = null
+    }
+
+    const onContextLost = (e) => {
+      e.preventDefault()
+      cleanupScene?.()
+      startFallback()
+    }
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false)
+
+    const loop = () => {
+      raf = requestAnimationFrame(loop)
+      const dt = Math.min(clock.getDelta(), 0.05)
+      if (!visible) return
+      const t = clock.elapsedTime
+      const step = SPEED * dt
+
+      for (const m of movers) {
+        m.position.z -= step
+        if (m.position.z < 30 - LOOP) m.position.z += LOOP
+      }
+      for (const w of wheels) w.rotation.x += step / 0.47
+      truck.position.y = Math.sin(t * 11) * 0.012 + Math.sin(t * 2.3) * 0.01
+      truck.rotation.z = Math.sin(t * 1.4) * 0.005
+      truck.rotation.y = Math.sin(t * 0.45) * 0.015
+      truck.position.x = Math.sin(t * 0.45) * 0.2
+
+      if (cinematic) {
+        // slow dolly from a low front three-quarter view round towards the side
+        const k = Math.min(t / 6, 1)
+        const e = 1 - Math.pow(1 - k, 3)
+        const a = 0.3 + e * 0.75 + Math.sin(t * 0.3) * 0.03
+        const r = 11.5 + e * 3
+        camera.position.set(Math.sin(a) * r, 1.6 + e * 2.6, Math.cos(a) * r)
+      } else {
+        camera.position.x += (base.x + mouse.x * 2.6 - camera.position.x) * 0.035
+        camera.position.y += (base.y - mouse.y * 1.4 - camera.position.y) * 0.035
+        camera.position.z = base.z + Math.sin(t * 0.25) * 0.4
+      }
+      camera.lookAt(target)
+      renderer.render(scene, camera)
+
+      acc += dt
+      if (acc > 1.5) {
+        acc = 0
+        onTick?.()
+      }
+    }
+    loop()
+  } catch {
+    cleanupScene?.()
+    renderer.dispose()
+    renderer.domElement?.remove()
+    startFallback()
+  }
 
   return () => {
-    cancelAnimationFrame(raf)
-    ro.disconnect()
-    io.disconnect()
-    el.removeEventListener("pointermove", onMove)
-    el.removeEventListener("pointerleave", onLeave)
-    disposables.forEach((d) => d.dispose())
-    envTex.dispose()
-    pmrem.dispose()
-    scene.traverse((o) => {
-      if (o.geometry) o.geometry.dispose()
-      if (o.material) [].concat(o.material).forEach((m) => m.dispose())
-    })
-    renderer.dispose()
-    renderer.domElement.remove()
+    disposed = true
+    if (tickTimer) window.clearInterval(tickTimer)
+    cleanupScene?.()
   }
 }
 
 export default function TruckScene() {
   const wrap = useRef(null)
   const [progress, setProgress] = useState(64)
+  const [fallback, setFallback] = useState(false)
 
-  useEffect(() => mountTruckScene(wrap.current, { onTick: () => setProgress((p) => (p >= 96 ? 64 : p + 1)) }), [])
+  useEffect(
+    () =>
+      mountTruckScene(wrap.current, {
+        onTick: () => setProgress((p) => (p >= 96 ? 64 : p + 1)),
+        onFallback: () => setFallback(true),
+      }),
+    []
+  )
 
   return (
     <div ref={wrap} className="relative h-[460px] overflow-hidden rounded-[12px] bg-cream shadow-[0_50px_120px_-50px_rgba(11,11,12,.4)] ring-1 ring-ink/5 md:h-[600px]">
+      {fallback && <TruckFallbackScene />}
       {/* soft vignette for depth */}
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(120%_80%_at_50%_40%,transparent_55%,rgba(244,242,236,.85))]" />
 

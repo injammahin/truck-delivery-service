@@ -7,6 +7,8 @@ import { services, steps, stats, testimonials, faqs, media } from "@/data"
 import { Reveal, SplitHeading, Eyebrow, Tilt, Counter, ease, scrollToId, PrimaryButton, Logo, Magnetic } from "./ui"
 import { cn } from "@/lib/utils"
 import TruckScene from "./TruckScene"
+import { TruckFallbackScene } from "./TruckIllustration"
+import ErrorBoundary from "./ErrorBoundary"
 import { navigate } from "@/lib/router"
 
 /* ───────── Marquee ───────── */
@@ -165,9 +167,17 @@ export function Showcase() {
     <section id="track" ref={ref} className="relative overflow-hidden bg-cream py-28 text-ink md:py-36">
       <div className="pointer-events-none absolute top-1/3 left-1/4 size-[520px] -translate-x-1/2 rounded-full bg-brand/25 blur-[140px]" />
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.2fr_.8fr]">
-        {/* 3D truck on the way (WebGL canvas) */}
+        {/* 3D truck on the way (WebGL canvas with 2D fallback) */}
         <Reveal>
-          <TruckScene />
+          <ErrorBoundary
+            fallback={
+              <div className="relative h-[460px] overflow-hidden rounded-[12px] bg-cream shadow-[0_50px_120px_-50px_rgba(11,11,12,.4)] ring-1 ring-ink/5 md:h-[600px]">
+                <TruckFallbackScene />
+              </div>
+            }
+          >
+            <TruckScene />
+          </ErrorBoundary>
         </Reveal>
 
         {/* Tracking */}
