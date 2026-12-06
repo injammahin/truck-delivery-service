@@ -85,12 +85,13 @@
 @theme {
   --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --color-ink: #0b0b0c;
-  --color-ink-2: #141416;
-  --color-cream: #f4f2ec;
-  --color-sand: #e9e5da;
-  --color-amber: #f5b301;
-  --color-amber-2: #ffcf4a;
+  --color-ink: #0b1a33;
+  --color-ink-2: #102347;
+  --color-cream: #f3f6fb;
+  --color-sand: #e4ebf5;
+  --color-brand: #004BAD;
+  --color-brand-2: #1662d0;
+  --color-lime: #7ed956;
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
 }
@@ -101,13 +102,13 @@
 @keyframes dash { to { stroke-dashoffset: 0; } }
 @keyframes pulse-ring { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
 
-:root { --background: #f4f2ec; --foreground: #0b0b0c; }
+:root { --background: #f3f6fb; --foreground: #0b1a33; }
 
 html { scroll-behavior: auto; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { font-feature-settings: "ss01", "cv11"; }
-::selection { background: #f5b301; color: #0b0b0c; }
+::selection { background: #004bad; color: #fff; }
 
 .grain::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
@@ -115,7 +116,7 @@ body { font-feature-settings: "ss01", "cv11"; }
 }
 .glass { background: rgba(255,255,255,.08); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(255,255,255,.14); }
 .glass-light { background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(11,11,12,.06); }
-.text-gradient { background: linear-gradient(100deg,#fff 20%,#ffcf4a 60%,#f5b301); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.text-gradient { background: linear-gradient(100deg,#ffffff 10%,#b6f09a 50%,#7ed956); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mask-fade-x { mask-image: linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
 .preserve-3d { transform-style: preserve-3d; }
 .backface-hidden { backface-visibility: hidden; }
@@ -138,7 +139,23 @@ body { font-feature-settings: "ss01", "cv11"; }
 
 .route-path { stroke-dasharray: 6 8; }
 .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: dash 3.2s ease forwards; }
-.ring::before { content:""; position:absolute; inset:0; border-radius:9999px; background: currentColor; animation: pulse-ring 2.2s cubic-bezier(.2,.6,.4,1) infinite; }
+.pulse-dot::before { content:""; position:absolute; inset:0; border-radius:9999px; background: currentColor; animation: pulse-ring 2.2s cubic-bezier(.2,.6,.4,1) infinite; }
 
-input[type=range] { accent-color: #f5b301; }
+input[type=range] { accent-color: #004BAD; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+.text-gradient-dark { background: linear-gradient(100deg,#004bad 10%,#2f8f4a 60%,#5cc23a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes road { to { background-position: -72px 0; } }
+@keyframes drive { from { transform: translate(-200px, -50%); } to { transform: translate(110vw, -50%); } }
+@keyframes route-fill { 0% { width: 0; opacity: 1 } 80% { width: 100%; opacity: 1 } 92%,100% { width: 100%; opacity: 0 } }
+@keyframes route-truck { 0% { left: 0; opacity: 0 } 6% { opacity: 1 } 80% { left: 100%; opacity: 1 } 92%,100% { left: 100%; opacity: 0 } }
+/* preloader truck */
+.pl-spin { animation: pl-spin .38s linear infinite; }
+.pl-bounce { animation: pl-bounce .32s ease-in-out infinite; }
+.pl-road { animation: pl-road .35s linear infinite; }
+.pl-streak { animation: pl-streak .6s linear infinite; opacity: 0; }
+.pl-puff { animation: pl-puff 1s ease-out infinite; opacity: 0; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@keyframes pl-bounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-1.2px) } }
+@keyframes pl-road { to { background-position: -90px 0; } }
+@keyframes pl-streak { 0% { opacity: 0; transform: translateX(12px) } 40% { opacity: 1 } 100% { opacity: 0; transform: translateX(-30px) } }
+@keyframes pl-puff { 0% { opacity: .7; transform: translate(0,0) scale(.5) } 100% { opacity: 0; transform: translate(-36px,-18px) scale(2.2) } }
